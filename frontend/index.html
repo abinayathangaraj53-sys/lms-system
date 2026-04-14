@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LearnTrack — Smart LMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink: #0a0a0f;
+  --paper: #f7f6f2;
+  --accent: #2563ff;
+  --accent2: #ff5c35;
+  --gold: #f5a623;
+  --mint: #00c98d;
+  --lavender: #8b5cf6;
+  --surface: #ffffff;
+  --border: #e2e0d8;
+  --muted: #6b6960;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --success: #10b981;
+  --sidebar-w: 248px;
+  --radius: 12px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+/* ─── AUTH ─────────────────────────────────────────── */
+#auth-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--ink);
+  background-image: radial-gradient(ellipse at 20% 50%, #1a1a3e 0%, transparent 60%),
+                    radial-gradient(ellipse at 80% 20%, #1e3a5f 0%, transparent 50%);
+}
+.auth-card {
+  background: var(--surface); border-radius: 20px; padding: 48px 44px;
+  width: 440px; max-width: 95vw; box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+}
+.auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+.auth-logo-icon {
+  width: 44px; height: 44px; background: var(--accent); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.auth-logo-text { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--ink); }
+.auth-logo-text span { color: var(--accent); }
+.auth-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+.auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+.auth-tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 24px; }
+.auth-tab {
+  flex: 1; padding: 10px; text-align: center; cursor: pointer;
+  font-family: 'Syne', sans-serif; font-weight: 600; font-size: 14px;
+  color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -2px;
+  transition: all .2s;
+}
+.auth-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+.form-input, .form-select {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink);
+  background: var(--paper); transition: border-color .2s;
+  outline: none;
+}
+.form-input:focus, .form-select:focus { border-color: var(--accent); background: white; }
+.btn { 
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 20px; border-radius: 8px; font-family: 'Syne', sans-serif;
+  font-weight: 600; font-size: 14px; cursor: pointer; border: none; transition: all .2s;
+  text-decoration: none;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+.btn-secondary { background: var(--paper); color: var(--ink); border: 1.5px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-success { background: var(--mint); color: white; }
+.btn-full { width: 100%; }
+.btn-sm { padding: 7px 14px; font-size: 12px; }
+.demo-creds {
+  background: #f0f4ff; border-radius: 8px; padding: 12px 14px; margin-top: 16px;
+  font-size: 12.5px; color: #4169e1; border: 1px solid #c7d2ff;
+}
+.demo-creds strong { display: block; margin-bottom: 4px; font-weight: 600; }
+
+/* ─── APP LAYOUT ────────────────────────────────────── */
+#app { display: none; min-height: 100vh; }
+
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--ink); display: flex; flex-direction: column;
+  z-index: 100;
+  border-right: 1px solid rgba(255,255,255,0.06);
+}
+.sidebar-logo {
+  padding: 24px 20px; display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo-icon {
+  width: 36px; height: 36px; background: var(--accent); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.sidebar-logo-text { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: white; }
+.sidebar-logo-text span { color: #6b9fff; }
+
+.sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+.nav-section-label {
+  font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.3);
+  letter-spacing: 1.2px; text-transform: uppercase; padding: 12px 8px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  border-radius: 8px; cursor: pointer; color: rgba(255,255,255,0.6);
+  font-size: 14px; font-weight: 500; transition: all .15s; margin-bottom: 2px;
+  position: relative;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+.nav-item.active { background: var(--accent); color: white; }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--accent2); color: white;
+  border-radius: 20px; padding: 1px 7px; font-size: 11px; font-weight: 700;
+}
+
+.sidebar-user {
+  padding: 16px 16px; border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; gap: 10px;
+}
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--accent);
+  display: flex; align-items: center; justify-content: center; font-weight: 700;
+  font-size: 14px; color: white; flex-shrink: 0; font-family: 'Syne', sans-serif;
+}
+.user-name { font-size: 13px; font-weight: 600; color: white; line-height: 1.3; }
+.user-role { font-size: 11px; color: rgba(255,255,255,0.4); }
+.logout-btn {
+  margin-left: auto; background: none; border: none; color: rgba(255,255,255,0.3);
+  cursor: pointer; font-size: 16px; padding: 4px;
+}
+.logout-btn:hover { color: var(--accent2); }
+
+/* ─── MAIN CONTENT ──────────────────────────────────── */
+.main-content {
+  margin-left: var(--sidebar-w); min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+.topbar {
+  height: 64px; background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 28px; gap: 16px;
+  position: sticky; top: 0; z-index: 90; box-shadow: var(--shadow);
+}
+.topbar-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; flex: 1; }
+.topbar-search {
+  display: flex; align-items: center; background: var(--paper); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 7px 12px; gap: 8px;
+}
+.topbar-search input {
+  border: none; background: none; outline: none; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; width: 220px; color: var(--ink);
+}
+.notif-btn {
+  position: relative; background: var(--paper); border: 1.5px solid var(--border);
+  border-radius: 8px; width: 38px; height: 38px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+  transition: all .2s;
+}
+.notif-btn:hover { border-color: var(--accent); }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px; width: 8px; height: 8px;
+  background: var(--accent2); border-radius: 50%; border: 2px solid var(--surface);
+}
+
+.page-body { flex: 1; padding: 28px; }
+
+/* ─── CARDS & STATS ─────────────────────────────────── */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--surface); border-radius: var(--radius); padding: 20px 22px;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.stat-icon {
+  width: 44px; height: 44px; border-radius: 10px; display: flex;
+  align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.stat-icon.blue   { background: #eff6ff; }
+.stat-icon.green  { background: #f0fdf4; }
+.stat-icon.orange { background: #fff7ed; }
+.stat-icon.purple { background: #faf5ff; }
+.stat-number { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; }
+.stat-label { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.stat-delta { font-size: 12px; color: var(--mint); margin-top: 4px; font-weight: 500; }
+
+/* ─── PROGRESS BAR ──────────────────────────────────── */
+.progress-bar { height: 6px; background: var(--paper); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; transition: width .6s ease; }
+.progress-fill.green  { background: var(--mint); }
+.progress-fill.blue   { background: var(--accent); }
+.progress-fill.orange { background: var(--gold); }
+.progress-fill.red    { background: var(--danger); }
+
+/* ─── TABLE ─────────────────────────────────────────── */
+.table-wrap { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; }
+thead th { background: var(--paper); padding: 11px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; border-bottom: 1px solid var(--border); }
+tbody td { padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fafaf8; }
+
+/* ─── BADGES ────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+  border-radius: 20px; font-size: 11.5px; font-weight: 600;
+}
+.badge-completed { background: #d1fae5; color: #065f46; }
+.badge-in-progress { background: #dbeafe; color: #1e40af; }
+.badge-not-started { background: #f3f4f6; color: #6b7280; }
+.badge-failed { background: #fee2e2; color: #991b1b; }
+.badge-overdue { background: #fef3c7; color: #92400e; }
+.badge-mandatory { background: #fce7f3; color: #9d174d; }
+.badge-compliance { background: #ede9fe; color: #5b21b6; }
+.badge-onboarding { background: #e0f2fe; color: #075985; }
+.badge-safety { background: #fef9c3; color: #854d0e; }
+
+/* ─── COURSE CARDS ──────────────────────────────────── */
+.course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.course-card {
+  background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border);
+  overflow: hidden; box-shadow: var(--shadow); transition: all .2s; cursor: pointer;
+}
+.course-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
+.course-thumb {
+  height: 140px; display: flex; align-items: center; justify-content: center;
+  font-size: 48px; position: relative;
+}
+.course-meta { padding: 16px 18px; }
+.course-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.course-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.35; margin-bottom: 6px; }
+.course-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.course-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); }
+.course-duration { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.course-progress-wrap { margin-top: 10px; }
+.course-progress-label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+
+/* ─── MODAL ─────────────────────────────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 16px; width: 600px; max-width: 95vw;
+  max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+  animation: modalIn .2s ease;
+}
+@keyframes modalIn { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-header { padding: 24px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+.modal-close { background: var(--paper); border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.modal-body { padding: 20px 24px 24px; }
+
+/* ─── NOTIFICATION PANEL ────────────────────────────── */
+.notif-panel {
+  position: fixed; top: 64px; right: 16px; width: 340px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  z-index: 150; display: none; max-height: 480px; overflow-y: auto;
+}
+.notif-panel.show { display: block; }
+.notif-panel-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.notif-panel-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; }
+.notif-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .15s; }
+.notif-item:hover { background: var(--paper); }
+.notif-item.unread { background: #eff6ff; }
+.notif-item-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.notif-item-msg { font-size: 12.5px; color: var(--muted); }
+.notif-item-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ─── CHARTS ────────────────────────────────────────── */
+.chart-bar-wrap { display: flex; flex-direction: column; gap: 10px; }
+.chart-bar-item { display: flex; align-items: center; gap: 10px; }
+.chart-bar-label { width: 110px; font-size: 12.5px; color: var(--muted); flex-shrink: 0; text-align: right; }
+.chart-bar-track { flex: 1; height: 10px; background: var(--paper); border-radius: 99px; overflow: hidden; }
+.chart-bar-fill { height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(.2,.8,.3,1); }
+.chart-bar-val { width: 40px; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+/* ─── SECTION HEADERS ───────────────────────────────── */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+
+/* ─── GRID 2 ────────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 20px; box-shadow: var(--shadow); }
+
+/* ─── QUIZ ──────────────────────────────────────────── */
+.quiz-option {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; margin-bottom: 8px;
+  transition: all .2s;
+}
+.quiz-option:hover { border-color: var(--accent); background: #f0f4ff; }
+.quiz-option.selected { border-color: var(--accent); background: #eff6ff; }
+.quiz-option.correct { border-color: var(--mint); background: #f0fdf4; }
+.quiz-option.incorrect { border-color: var(--danger); background: #fff5f5; }
+
+/* ─── COMPLIANCE TRACKER ────────────────────────────── */
+.compliance-row { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+.compliance-row:last-child { border-bottom: none; }
+.compliance-name { flex: 1; font-size: 13.5px; font-weight: 500; }
+.compliance-status { font-size: 12px; }
+
+/* ─── TOAST ─────────────────────────────────────────── */
+#toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--ink); color: white; padding: 12px 16px; border-radius: 10px;
+  font-size: 13.5px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 8px;
+  animation: slideUp .3s ease; min-width: 280px;
+}
+.toast.success { background: #065f46; border-left: 3px solid var(--mint); }
+.toast.error { background: #7f1d1d; border-left: 3px solid var(--danger); }
+.toast.warn { background: #78350f; border-left: 3px solid var(--gold); }
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ─── EMPTY STATE ───────────────────────────────────── */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; opacity: .5; }
+.empty-state h3 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+
+/* ─── RESPONSIVE ────────────────────────────────────── */
+@media (max-width: 1100px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar { transform: translateX(-248px); width: 248px; }
+  .main-content { margin-left: 0; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ─── LOADING ───────────────────────────────────────── */
+.loading { display: flex; align-items: center; justify-content: center; padding: 48px; }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Highlight mandatory courses */
+.mandatory-stripe { border-left: 3px solid var(--accent2) !important; }
+
+/* Category colors */
+.thumb-onboarding { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+.thumb-compliance  { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+.thumb-safety      { background: linear-gradient(135deg, #fef9c3, #fde68a); }
+.thumb-technical   { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+.thumb-soft_skills { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ AUTH SCREEN ══ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🎓</div>
+      <div class="auth-logo-text">Learn<span>Track</span></div>
+    </div>
+    <h2 class="auth-title">Welcome back</h2>
+    <p class="auth-sub">Smart LMS for modern teams</p>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="switchTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="login-email" placeholder="you@company.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="login-password" placeholder="••••••••"/>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In →</button>
+      <div class="demo-creds">
+        <strong>🔑 Demo Credentials</strong>
+        Admin: admin@lms.com | Manager: manager@lms.com | Employee: john@lms.com<br/>
+        Password for all: <code>Admin@123</code>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="reg-name" placeholder="Your full name"/></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="reg-email" placeholder="you@company.com"/></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="reg-password" placeholder="Min 6 characters"/></div>
+      <div class="form-group"><label class="form-label">Job Title</label><input class="form-input" id="reg-title" placeholder="Software Engineer"/></div>
+      <div class="form-group">
+        <label class="form-label">Department</label>
+        <select class="form-select" id="reg-dept"><option value="">Select department</option></select>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ MAIN APP ═════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🎓</div>
+      <div class="sidebar-logo-text">Learn<span>Track</span></div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- dynamically built per role -->
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar-sidebar">?</div>
+      <div>
+        <div class="user-name" id="user-name-sidebar">—</div>
+        <div class="user-role" id="user-role-sidebar">—</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="Logout">⏻</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-search">
+        <span>🔍</span>
+        <input placeholder="Search courses…" id="search-input" oninput="handleSearch(this.value)"/>
+      </div>
+      <button class="notif-btn" onclick="toggleNotifications()" id="notif-btn">
+        🔔 <span class="notif-dot" id="notif-dot" style="display:none"></span>
+      </button>
+    </header>
+
+    <div class="page-body" id="page-body">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notif-panel"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════
+const API = 'http://localhost:3001/api';
+let TOKEN = localStorage.getItem('lms_token') || null;
+let USER  = JSON.parse(localStorage.getItem('lms_user') || 'null');
+let currentPage = '';
+
+// ═══════════════════════════════════════════════════════════
+// API HELPER
+// ═══════════════════════════════════════════════════════════
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (TOKEN) opts.headers['Authorization'] = `Bearer ${TOKEN}`;
+  if (body) opts.body = JSON.stringify(body);
+
+  try {
+    const res = await fetch(`${API}${path}`, opts);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  } catch(err) {
+    // Demo mode: return mock data when backend unavailable
+    return mockApi(method, path, body);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// MOCK DATA (works without backend running)
+// ═══════════════════════════════════════════════════════════
+const MOCK = {
+  users: {
+    'admin@lms.com': { id:'u1', email:'admin@lms.com', full_name:'System Admin', role:'admin', job_title:'LMS Administrator', department_name:'Administration', hire_date:'2022-01-01' },
+    'manager@lms.com': { id:'u2', email:'manager@lms.com', full_name:'Sarah Johnson', role:'manager', job_title:'Engineering Manager', department_name:'Engineering', hire_date:'2022-03-15' },
+    'john@lms.com': { id:'u3', email:'john@lms.com', full_name:'John Smith', role:'employee', job_title:'Software Engineer', department_name:'Engineering', hire_date:'2024-01-10' },
+    'priya@lms.com': { id:'u4', email:'priya@lms.com', full_name:'Priya Patel', role:'employee', job_title:'Sales Executive', department_name:'Sales', hire_date:'2024-02-15' },
+    'ravi@lms.com': { id:'u5', email:'ravi@lms.com', full_name:'Ravi Kumar', role:'employee', job_title:'HR Specialist', department_name:'Human Resources', hire_date:'2024-03-01' },
+  },
+  courses: [
+    { id:'c1', title:'Company Orientation & Culture', description:'Introduction to company values, mission, and culture. A comprehensive guide to help you thrive in our team.', category:'onboarding', difficulty:'beginner', duration_minutes:45, is_mandatory:1, passing_score:75, is_published:1, module_count:3, enrolled_count:24 },
+    { id:'c2', title:'Workplace Safety & Health', description:'Essential safety protocols, emergency procedures, and health guidelines for a safe work environment.', category:'safety', difficulty:'beginner', duration_minutes:60, is_mandatory:1, passing_score:80, is_published:1, module_count:4, enrolled_count:20 },
+    { id:'c3', title:'Data Privacy & GDPR Compliance', description:'Understanding data protection laws, your obligations, and how to handle sensitive information responsibly.', category:'compliance', difficulty:'intermediate', duration_minutes:90, is_mandatory:1, passing_score:85, is_published:1, module_count:3, enrolled_count:18 },
+    { id:'c4', title:'Cybersecurity Fundamentals', description:'Protect company data and digital assets. Learn about threats, phishing, password security and more.', category:'compliance', difficulty:'intermediate', duration_minutes:75, is_mandatory:1, passing_score:80, is_published:1, module_count:5, enrolled_count:15 },
+    { id:'c5', title:'Effective Communication Skills', description:'Build strong written and verbal communication skills for a collaborative and productive workplace.', category:'soft_skills', difficulty:'beginner', duration_minutes:60, is_mandatory:0, passing_score:70, is_published:1, module_count:4, enrolled_count:12 },
+    { id:'c6', title:'Anti-Harassment & Code of Conduct', description:'Maintaining a respectful, inclusive workplace. Know your rights and responsibilities.', category:'compliance', difficulty:'beginner', duration_minutes:45, is_mandatory:1, passing_score:90, is_published:1, module_count:3, enrolled_count:22 },
+    { id:'c7', title:'Project Management Basics', description:'Agile, Scrum, and effective project delivery techniques for high-performing teams.', category:'technical', difficulty:'intermediate', duration_minutes:120, is_mandatory:0, passing_score:75, is_published:1, module_count:6, enrolled_count:8 },
+  ],
+  enrollments: {
+    'u3': [
+      { id:'e1', course_id:'c1', title:'Company Orientation & Culture', category:'onboarding', status:'completed', progress_pct:100, score:88, due_date:'2024-01-25', completed_at:'2024-01-12', is_mandatory:1, duration_minutes:45 },
+      { id:'e2', course_id:'c2', title:'Workplace Safety & Health', category:'safety', status:'in_progress', progress_pct:60, score:null, due_date:'2024-01-31', completed_at:null, is_mandatory:1, duration_minutes:60 },
+      { id:'e3', course_id:'c3', title:'Data Privacy & GDPR Compliance', category:'compliance', status:'not_started', progress_pct:0, score:null, due_date:'2024-02-15', completed_at:null, is_mandatory:1, duration_minutes:90 },
+      { id:'e4', course_id:'c4', title:'Cybersecurity Fundamentals', category:'compliance', status:'not_started', progress_pct:0, score:null, due_date:'2024-02-20', completed_at:null, is_mandatory:1, duration_minutes:75 },
+    ],
+    'u4': [
+      { id:'e5', course_id:'c1', title:'Company Orientation & Culture', category:'onboarding', status:'completed', progress_pct:100, score:92, due_date:'2024-03-01', completed_at:'2024-02-17', is_mandatory:1, duration_minutes:45 },
+      { id:'e6', course_id:'c6', title:'Anti-Harassment & Code of Conduct', category:'compliance', status:'completed', progress_pct:100, score:96, due_date:'2024-03-01', completed_at:'2024-02-19', is_mandatory:1, duration_minutes:45 },
+    ],
+    'u5': [
+      { id:'e7', course_id:'c1', title:'Company Orientation & Culture', category:'onboarding', status:'in_progress', progress_pct:45, score:null, due_date:'2024-03-20', completed_at:null, is_mandatory:1, duration_minutes:45 },
+      { id:'e8', course_id:'c2', title:'Workplace Safety & Health', category:'safety', status:'not_started', progress_pct:0, score:null, due_date:'2024-03-25', completed_at:null, is_mandatory:1, duration_minutes:60 },
+    ],
+  },
+  notifications: {
+    'u3': [
+      { id:'n1', type:'deadline', title:'Course Deadline Approaching', message:'Workplace Safety course is due in 5 days.', is_read:0, created_at:'2024-04-06' },
+      { id:'n2', type:'assignment', title:'New Course Assigned', message:'You have been assigned Data Privacy & GDPR Compliance.', is_read:0, created_at:'2024-04-05' },
+    ],
+    'u4': [
+      { id:'n3', type:'completion', title:'Certificate Earned! 🎉', message:'Congratulations! You completed Anti-Harassment training.', is_read:1, created_at:'2024-04-04' },
+    ],
+    'u5': [
+      { id:'n4', type:'reminder', title:'Resume Your Course', message:'Continue with Company Orientation where you left off.', is_read:0, created_at:'2024-04-07' },
+    ],
+  },
+  analytics: {
+    totals: { total_employees:5, total_courses:7, total_enrollments:26, total_completions:4, total_certificates:3, overall_completion_rate:42.3 },
+    byCategory: [
+      { category:'onboarding', enrollments:3, completions:2, avg_progress:81.7 },
+      { category:'compliance', enrollments:10, completions:2, avg_progress:33.1 },
+      { category:'safety', enrollments:4, completions:0, avg_progress:15.0 },
+      { category:'soft_skills', enrollments:2, completions:0, avg_progress:0 },
+      { category:'technical', enrollments:1, completions:0, avg_progress:0 },
+    ],
+    complianceStatus: [
+      { title:'Anti-Harassment & Code of Conduct', is_mandatory:1, total_enrolled:22, completed:18, overdue:2 },
+      { title:'Data Privacy & GDPR Compliance', is_mandatory:1, total_enrolled:18, completed:12, overdue:4 },
+      { title:'Workplace Safety & Health', is_mandatory:1, total_enrolled:20, completed:14, overdue:1 },
+      { title:'Cybersecurity Fundamentals', is_mandatory:1, total_enrolled:15, completed:9, overdue:3 },
+    ],
+    departmentStats: [
+      { department:'Engineering', employee_count:12, total_enrollments:48, completions:28, completion_rate:58.3 },
+      { department:'HR', employee_count:6, total_enrollments:24, completions:18, completion_rate:75.0 },
+      { department:'Sales', employee_count:9, total_enrollments:36, completions:20, completion_rate:55.6 },
+      { department:'Finance', employee_count:5, total_enrollments:20, completions:14, completion_rate:70.0 },
+      { department:'Operations', employee_count:7, total_enrollments:28, completions:10, completion_rate:35.7 },
+    ],
+    overdueEmployees: [
+      { full_name:'Alex Turner', email:'alex@co.com', department:'Operations', overdue_count:4 },
+      { full_name:'Mike Chen', email:'mike@co.com', department:'Sales', overdue_count:3 },
+      { full_name:'Lisa Park', email:'lisa@co.com', department:'Engineering', overdue_count:2 },
+    ],
+  },
+  departments: [
+    { id:'d1', name:'Engineering' }, { id:'d2', name:'Human Resources' },
+    { id:'d3', name:'Sales' }, { id:'d4', name:'Finance' }, { id:'d5', name:'Operations' },
+  ],
+  allUsers: [
+    { id:'u3', email:'john@lms.com', full_name:'John Smith', role:'employee', job_title:'Software Engineer', department_name:'Engineering', hire_date:'2024-01-10', is_active:1, total_courses:4, completed_courses:1 },
+    { id:'u4', email:'priya@lms.com', full_name:'Priya Patel', role:'employee', job_title:'Sales Executive', department_name:'Sales', hire_date:'2024-02-15', is_active:1, total_courses:2, completed_courses:2 },
+    { id:'u5', email:'ravi@lms.com', full_name:'Ravi Kumar', role:'employee', job_title:'HR Specialist', department_name:'Human Resources', hire_date:'2024-03-01', is_active:1, total_courses:2, completed_courses:0 },
+    { id:'u2', email:'manager@lms.com', full_name:'Sarah Johnson', role:'manager', job_title:'Engineering Manager', department_name:'Engineering', hire_date:'2022-03-15', is_active:1, total_courses:0, completed_courses:0 },
+  ],
+  teamEnrollments: [],
+};
+
+function mockApi(method, path, body) {
+  // Auth
+  if (path === '/auth/login' && method === 'POST') {
+    const u = MOCK.users[body.email];
+    if (u && body.password === 'Admin@123') {
+      return { token: 'mock-token-' + u.id, user: u };
+    }
+    throw new Error('Invalid credentials');
+  }
+  if (path === '/auth/me') return USER;
+  if (path === '/departments') return MOCK.departments;
+  if (path === '/courses' || path.startsWith('/courses?')) return MOCK.courses.map(c => ({
+    ...c,
+    enrollment: (MOCK.enrollments[USER?.id] || []).find(e => e.course_id === c.id) || null
+  }));
+  if (path.startsWith('/courses/')) {
+    const id = path.split('/')[2];
+    return MOCK.courses.find(c => c.id === id) || null;
+  }
+  if (path === '/enrollments/my') return MOCK.enrollments[USER?.id] || [];
+  if (path === '/enrollments/team') return MOCK.teamEnrollments;
+  if (path === '/analytics/overview') return MOCK.analytics;
+  if (path.startsWith('/notifications') && method === 'GET') return MOCK.notifications[USER?.id] || [];
+  if (path === '/notifications/unread-count') {
+    const n = (MOCK.notifications[USER?.id] || []).filter(n => !n.is_read).length;
+    return { count: n };
+  }
+  if (path === '/users') return MOCK.allUsers;
+  if (method === 'POST' && path === '/enrollments') {
+    toast('Enrolled successfully! 🎉', 'success'); return { id: 'new-e' };
+  }
+  if (method === 'PATCH' && path.includes('/progress')) {
+    return {};
+  }
+  if (path.startsWith('/notifications/') && method === 'PATCH') {
+    const id = path.split('/')[2];
+    const notifs = MOCK.notifications[USER?.id] || [];
+    const n = notifs.find(n => n.id === id);
+    if (n) n.is_read = 1;
+    return {};
+  }
+  if (path === '/notifications/read-all' && method === 'PATCH') {
+    (MOCK.notifications[USER?.id] || []).forEach(n => n.is_read = 1);
+    return {};
+  }
+  if (method === 'POST' && path === '/courses') {
+    const c = { id:'c'+(MOCK.courses.length+1), ...body, is_published:1, module_count:0, enrolled_count:0 };
+    MOCK.courses.push(c); return c;
+  }
+  return {};
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => {
+    t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1));
+  });
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) return toast('Enter email and password', 'error');
+  try {
+    const data = await api('POST', '/auth/login', { email, password });
+    TOKEN = data.token;
+    USER = data.user;
+    localStorage.setItem('lms_token', TOKEN);
+    localStorage.setItem('lms_user', JSON.stringify(USER));
+    initApp();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function doRegister() {
+  const full_name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const job_title = document.getElementById('reg-title').value.trim();
+  const department_id = document.getElementById('reg-dept').value;
+  if (!full_name || !email || !password) return toast('Please fill all required fields', 'error');
+  try {
+    const data = await api('POST', '/auth/register', { full_name, email, password, job_title, department_id });
+    TOKEN = data.token;
+    USER = data.user;
+    localStorage.setItem('lms_token', TOKEN);
+    localStorage.setItem('lms_user', JSON.stringify(USER));
+    initApp();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+function doLogout() {
+  api('POST', '/auth/logout', {}).catch(()=>{});
+  TOKEN = null; USER = null;
+  localStorage.removeItem('lms_token'); localStorage.removeItem('lms_user');
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════════
+// APP INIT
+// ═══════════════════════════════════════════════════════════
+async function initApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Sidebar user info
+  const initials = USER.full_name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('user-avatar-sidebar').textContent = initials;
+  document.getElementById('user-name-sidebar').textContent = USER.full_name;
+  document.getElementById('user-role-sidebar').textContent = USER.role.charAt(0).toUpperCase()+USER.role.slice(1);
+
+  buildSidebar();
+  await loadUnreadCount();
+  navigateTo('dashboard');
+}
+
+function buildSidebar() {
+  const nav = document.getElementById('sidebar-nav');
+  const isAdmin = USER.role === 'admin';
+  const isManager = USER.role === 'manager' || isAdmin;
+  const isEmployee = USER.role === 'employee';
+
+  const items = [
+    { label:'Overview', icon:'', page:'dashboard', section:'MAIN' },
+    { label:'My Courses', icon:'📚', page:'my-courses', section:null },
+    { label:'Course Library', icon:'🗂', page:'course-library', section:null },
+    { label:'Certificates', icon:'🏅', page:'certificates', section:null },
+    ...(isManager ? [
+      { label:'Team Overview', icon:'👥', page:'team', section:'MANAGEMENT' },
+      { label:'Compliance Report', icon:'🛡️', page:'compliance', section:null },
+      { label:'Analytics', icon:'📊', page:'analytics', section:null },
+    ] : []),
+    ...(isAdmin ? [
+      { label:'Manage Courses', icon:'⚙️', page:'manage-courses', section:null },
+      { label:'User Management', icon:'👤', page:'users', section:null },
+    ] : []),
+    { label:'Notifications', icon:'🔔', page:'notifications', section:'SETTINGS', badge:'notif' },
+  ];
+
+  nav.innerHTML = '';
+  let lastSection = '';
+  items.forEach(item => {
+    if (item.section && item.section !== lastSection) {
+      nav.innerHTML += `<div class="nav-section-label">${item.section}</div>`;
+      lastSection = item.section;
+    }
+    nav.innerHTML += `
+      <div class="nav-item" id="nav-${item.page}" onclick="navigateTo('${item.page}')">
+        <span class="nav-icon">${item.icon}</span>
+        <span>${item.label}</span>
+        ${item.badge === 'notif' ? '<span class="nav-badge" id="notif-badge" style="display:none">0</span>' : ''}
+      </div>`;
+  });
+}
+
+function setActive(page) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('nav-' + page);
+  if (el) el.classList.add('active');
+  currentPage = page;
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+async function navigateTo(page) {
+  setActive(page);
+  const titles = {
+    'dashboard': 'Dashboard', 'my-courses': 'My Courses',
+    'course-library': 'Course Library', 'certificates': 'My Certificates',
+    'team': 'Team Overview', 'compliance': 'Compliance Report',
+    'analytics': 'Analytics', 'manage-courses': 'Manage Courses',
+    'users': 'User Management', 'notifications': 'Notifications',
+  };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+  document.getElementById('page-body').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+  const fns = {
+    'dashboard':      renderDashboard,
+    'my-courses':     renderMyCourses,
+    'course-library': renderCourseLibrary,
+    'certificates':   renderCertificates,
+    'team':           renderTeam,
+    'compliance':     renderCompliance,
+    'analytics':      renderAnalytics,
+    'manage-courses': renderManageCourses,
+    'users':          renderUsers,
+    'notifications':  renderNotifications,
+  };
+  if (fns[page]) await fns[page]();
+}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════
+async function renderDashboard() {
+  if (USER.role === 'admin' || USER.role === 'manager') {
+    return renderAdminDashboard();
+  }
+  // Employee dashboard
+  const enrollments = await api('GET', '/enrollments/my');
+  const total = enrollments.length;
+  const completed = enrollments.filter(e=>e.status==='completed').length;
+  const inProgress = enrollments.filter(e=>e.status==='in_progress').length;
+  const overdue = enrollments.filter(e=>e.due_date && new Date(e.due_date)<new Date() && e.status!=='completed').length;
+  const avgProgress = total ? Math.round(enrollments.reduce((s,e)=>s+e.progress_pct,0)/total) : 0;
+
+  const html = `
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">📚</div>
+        <div><div class="stat-number">${total}</div><div class="stat-label">Assigned Courses</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div><div class="stat-number">${completed}</div><div class="stat-label">Completed</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">⏳</div>
+        <div><div class="stat-number">${inProgress}</div><div class="stat-label">In Progress</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">⚠️</div>
+        <div><div class="stat-number">${overdue}</div><div class="stat-label">Overdue</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="section-header"><div class="section-title">Overall Progress</div><span>${avgProgress}%</span></div>
+        <div class="progress-bar" style="height:10px;margin-bottom:16px">
+          <div class="progress-fill ${avgProgress>=80?'green':avgProgress>=40?'blue':'orange'}" style="width:${avgProgress}%"></div>
+        </div>
+        <div style="font-size:13px;color:var(--muted)">
+          ${completed} of ${total} courses completed •
+          ${enrollments.filter(e=>e.is_mandatory).length} mandatory
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:12px">Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-primary" onclick="navigateTo('my-courses')">▶ Continue Learning</button>
+          <button class="btn btn-secondary" onclick="navigateTo('course-library')">🗂 Browse Library</button>
+          <button class="btn btn-secondary" onclick="navigateTo('certificates')">🏅 View Certificates</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header"><div class="section-title">My Courses</div></div>
+    <div class="course-grid">
+      ${enrollments.slice(0,6).map(e => courseEnrollCard(e)).join('')}
+    </div>
+  `;
+  document.getElementById('page-body').innerHTML = html;
+}
+
+async function renderAdminDashboard() {
+  const data = await api('GET', '/analytics/overview');
+  const t = data.totals;
+
+  const html = `
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div><div class="stat-number">${t.total_employees}</div><div class="stat-label">Active Employees</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div><div class="stat-number">${t.overall_completion_rate}%</div><div class="stat-label">Completion Rate</div><div class="stat-delta">↑ overall</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">📚</div>
+        <div><div class="stat-number">${t.total_courses}</div><div class="stat-label">Published Courses</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🏅</div>
+        <div><div class="stat-number">${t.total_certificates}</div><div class="stat-label">Certificates Issued</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="section-header"><div class="section-title">Completion by Department</div></div>
+        <div class="chart-bar-wrap" id="dept-chart"></div>
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Mandatory Compliance Status</div><button class="btn btn-sm btn-secondary" onclick="navigateTo('compliance')">Full Report →</button></div>
+        <div>
+          ${(data.complianceStatus||[]).slice(0,4).map(c=>`
+            <div class="compliance-row">
+              <div class="compliance-name">${c.title}</div>
+              <div>${c.total_enrolled ? Math.round(100*c.completed/c.total_enrolled) : 0}%</div>
+              ${c.overdue>0?`<span class="badge badge-overdue">⚠ ${c.overdue} overdue</span>`:`<span class="badge badge-completed">✓ On track</span>`}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-header"><div class="section-title">Overdue Employees</div></div>
+        ${(data.overdueEmployees||[]).length===0?'<p style="color:var(--muted);font-size:13px">No overdue employees 🎉</p>':
+          '<table style="width:100%"><thead><tr><th>Name</th><th>Dept</th><th>Overdue</th></tr></thead><tbody>'+
+          (data.overdueEmployees||[]).map(u=>`<tr><td>${u.full_name}</td><td>${u.department||'—'}</td><td><span class="badge badge-overdue">⚠ ${u.overdue_count}</span></td></tr>`).join('')+
+          '</tbody></table>'}
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Category Breakdown</div></div>
+        <div class="chart-bar-wrap" id="cat-chart"></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('page-body').innerHTML = html;
+
+  // Dept chart
+  const deptChart = document.getElementById('dept-chart');
+  if (deptChart) deptChart.innerHTML = (data.departmentStats||[]).map(d=>`
+    <div class="chart-bar-item">
+      <div class="chart-bar-label">${d.department}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${d.completion_rate}%;background:var(--accent)"></div></div>
+      <div class="chart-bar-val">${d.completion_rate}%</div>
+    </div>`).join('');
+
+  // Category chart
+  const catColors = { onboarding:'var(--accent)', compliance:'var(--lavender)', safety:'var(--gold)', soft_skills:'var(--accent2)', technical:'var(--mint)' };
+  const catChart = document.getElementById('cat-chart');
+  if (catChart) catChart.innerHTML = (data.byCategory||[]).map(c=>`
+    <div class="chart-bar-item">
+      <div class="chart-bar-label" style="text-transform:capitalize">${c.category.replace('_',' ')}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${c.avg_progress}%;background:${catColors[c.category]||'var(--accent)'}"></div></div>
+      <div class="chart-bar-val">${c.avg_progress}%</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// MY COURSES
+// ═══════════════════════════════════════════════════════════
+async function renderMyCourses() {
+  const enrollments = await api('GET', '/enrollments/my');
+  if (!enrollments.length) {
+    document.getElementById('page-body').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No courses assigned yet</h3>
+        <p style="margin-bottom:16px">Browse the course library to get started</p>
+        <button class="btn btn-primary" onclick="navigateTo('course-library')">Browse Courses</button>
+      </div>`;
+    return;
+  }
+
+  const tabs = ['all','not_started','in_progress','completed'];
+  const activeTab = 'all';
+
+  document.getElementById('page-body').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:20px">
+      ${tabs.map(t=>`<button class="btn btn-sm ${t==='all'?'btn-primary':'btn-secondary'}" id="tab-${t}" onclick="filterMyCourses('${t}')">${t==='all'?'All':t.replace('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}</button>`).join('')}
+    </div>
+    <div class="course-grid" id="my-courses-grid">
+      ${enrollments.map(e=>courseEnrollCard(e)).join('')}
+    </div>`;
+
+  window._myEnrollments = enrollments;
+}
+
+function filterMyCourses(status) {
+  const enrollments = window._myEnrollments || [];
+  document.querySelectorAll('[id^="tab-"]').forEach(b=>b.className='btn btn-sm btn-secondary');
+  document.getElementById('tab-'+status).className='btn btn-sm btn-primary';
+  const filtered = status==='all' ? enrollments : enrollments.filter(e=>e.status===status);
+  document.getElementById('my-courses-grid').innerHTML = filtered.map(e=>courseEnrollCard(e)).join('');
+}
+
+function courseEnrollCard(e) {
+  const statusBadge = {
+    'completed': '<span class="badge badge-completed">✓ Completed</span>',
+    'in_progress': '<span class="badge badge-in-progress">▶ In Progress</span>',
+    'not_started': '<span class="badge badge-not-started">○ Not Started</span>',
+    'failed': '<span class="badge badge-failed">✗ Failed</span>',
+  }[e.status] || '';
+  const emoji = { onboarding:'🏢', compliance:'🛡️', safety:'⛑️', technical:'💻', soft_skills:'💬' }[e.category]||'📚';
+  const thumbClass = `thumb-${e.category}`;
+  const isOverdue = e.due_date && new Date(e.due_date)<new Date() && e.status!=='completed';
+  return `
+    <div class="course-card ${e.is_mandatory?'mandatory-stripe':''}" onclick="openCourseModal('${e.course_id||e.id}','${e.id||''}')">
+      <div class="course-thumb ${thumbClass}">${emoji}</div>
+      <div class="course-meta">
+        <div class="course-cats">
+          ${statusBadge}
+          ${e.is_mandatory?'<span class="badge badge-mandatory">★ Mandatory</span>':''}
+        </div>
+        <div class="course-title">${e.title}</div>
+        ${e.category?`<div style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:capitalize">${e.category.replace('_',' ')}</div>`:''}
+        <div class="course-progress-wrap">
+          <div class="course-progress-label">
+            <span>Progress</span><span>${Math.round(e.progress_pct||0)}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill ${e.status==='completed'?'green':e.status==='in_progress'?'blue':'orange'}" style="width:${e.progress_pct||0}%"></div></div>
+        </div>
+        ${isOverdue?'<div style="color:var(--danger);font-size:12px;margin-top:6px">⚠ Overdue: '+e.due_date+'</div>':''}
+        ${e.score?`<div style="color:var(--muted);font-size:12px;margin-top:4px">Score: ${e.score}%</div>`:''}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// COURSE LIBRARY
+// ═══════════════════════════════════════════════════════════
+async function renderCourseLibrary(search='') {
+  const courses = await api('GET', `/courses${search?'?search='+encodeURIComponent(search):''}`);
+
+  const catEmoji = { onboarding:'🏢', compliance:'🛡️', safety:'⛑️', technical:'💻', soft_skills:'💬' };
+  const thumbColors = { onboarding:'#dbeafe', compliance:'#ede9fe', safety:'#fef9c3', technical:'#d1fae5', soft_skills:'#fce7f3' };
+
+  document.getElementById('page-body').innerHTML = `
+    <div style="margin-bottom:20px;display:flex;gap:8px;flex-wrap:wrap">
+      ${['all','onboarding','compliance','safety','technical','soft_skills'].map(c=>
+        `<button class="btn btn-sm btn-secondary" onclick="filterLibrary('${c}')" id="lib-${c}">${c==='all'?'All':c.replace('_',' ')}</button>`
+      ).join('')}
+    </div>
+    <div class="course-grid" id="library-grid">
+      ${courses.map(c => {
+        const emoji = catEmoji[c.category] || '📚';
+        const enroll = c.enrollment;
+        const btnTxt = enroll ? (enroll.status==='completed'?'✓ Completed':'▶ Continue') : '+ Enroll';
+        const btnCls = enroll?.status==='completed'?'btn-success':enroll?'btn-primary':'btn-secondary';
+        return `
+          <div class="course-card ${c.is_mandatory?'mandatory-stripe':''}" onclick="openCourseModal('${c.id}','${enroll?.id||''}')">
+            <div class="course-thumb thumb-${c.category}">${emoji}</div>
+            <div class="course-meta">
+              <div class="course-cats">
+                <span class="badge badge-${c.category}">${c.category.replace('_',' ')}</span>
+                ${c.is_mandatory?'<span class="badge badge-mandatory">★ Mandatory</span>':''}
+              </div>
+              <div class="course-title">${c.title}</div>
+              <div class="course-desc">${c.description||''}</div>
+              <div class="course-footer">
+                <div class="course-duration">⏱ ${c.duration_minutes} min</div>
+                <button class="btn btn-sm ${btnCls}" onclick="event.stopPropagation();quickEnroll('${c.id}')">${btnTxt}</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+  window._libCourses = courses;
+}
+
+function filterLibrary(cat) {
+  const courses = window._libCourses || [];
+  document.querySelectorAll('[id^="lib-"]').forEach(b=>b.className='btn btn-sm btn-secondary');
+  document.getElementById('lib-'+cat).className='btn btn-sm btn-primary';
+  const filtered = cat==='all'?courses:courses.filter(c=>c.category===cat);
+  // Re-render grid without re-fetching
+  document.getElementById('library-grid').innerHTML = filtered.map(c=>{
+    const catEmoji = { onboarding:'🏢', compliance:'🛡️', safety:'⛑️', technical:'💻', soft_skills:'💬' };
+    const emoji = catEmoji[c.category]||'📚';
+    const enroll = c.enrollment;
+    const btnTxt = enroll?(enroll.status==='completed'?'✓ Completed':'▶ Continue'):'+Enroll';
+    const btnCls = enroll?.status==='completed'?'btn-success':enroll?'btn-primary':'btn-secondary';
+    return `
+      <div class="course-card ${c.is_mandatory?'mandatory-stripe':''}" onclick="openCourseModal('${c.id}','${enroll?.id||''}')">
+        <div class="course-thumb thumb-${c.category}">${emoji}</div>
+        <div class="course-meta">
+          <div class="course-cats">
+            <span class="badge badge-${c.category}">${c.category.replace('_',' ')}</span>
+            ${c.is_mandatory?'<span class="badge badge-mandatory">★ Mandatory</span>':''}
+          </div>
+          <div class="course-title">${c.title}</div>
+          <div class="course-desc">${c.description||''}</div>
+          <div class="course-footer">
+            <div class="course-duration">⏱ ${c.duration_minutes} min</div>
+            <button class="btn btn-sm ${btnCls}" onclick="event.stopPropagation();quickEnroll('${c.id}')">${btnTxt}</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function quickEnroll(courseId) {
+  try {
+    await api('POST', '/enrollments', { course_id: courseId });
+    toast('Enrolled! Go to My Courses to start learning.', 'success');
+    renderCourseLibrary();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+function handleSearch(val) {
+  clearTimeout(window._searchTimer);
+  window._searchTimer = setTimeout(() => {
+    if (currentPage === 'course-library') renderCourseLibrary(val);
+  }, 400);
+}
+
+// ═══════════════════════════════════════════════════════════
+// COURSE MODAL
+// ═══════════════════════════════════════════════════════════
+async function openCourseModal(courseId, enrollId) {
+  const course = await api('GET', '/courses/' + courseId);
+  if (!course) return;
+
+  const enroll = course.enrollment;
+  const emoji = { onboarding:'🏢', compliance:'🛡️', safety:'⛑️', technical:'💻', soft_skills:'💬' }[course.category]||'📚';
+
+  document.getElementById('modal-title').textContent = course.title;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="text-align:center;font-size:56px;margin-bottom:12px">${emoji}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px">
+      <span class="badge badge-${course.category}">${(course.category||'').replace('_',' ')}</span>
+      ${course.is_mandatory?'<span class="badge badge-mandatory">★ Mandatory</span>':''}
+      <span class="badge badge-not-started">${course.difficulty}</span>
+    </div>
+    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:16px">${course.description||'No description.'}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px">
+      <div class="card" style="text-align:center;padding:12px">
+        <div style="font-size:20px;font-weight:800;font-family:Syne">${course.duration_minutes}</div>
+        <div style="font-size:12px;color:var(--muted)">Minutes</div>
+      </div>
+      <div class="card" style="text-align:center;padding:12px">
+        <div style="font-size:20px;font-weight:800;font-family:Syne">${course.module_count||0}</div>
+        <div style="font-size:12px;color:var(--muted)">Modules</div>
+      </div>
+      <div class="card" style="text-align:center;padding:12px">
+        <div style="font-size:20px;font-weight:800;font-family:Syne">${course.passing_score}%</div>
+        <div style="font-size:12px;color:var(--muted)">Pass Score</div>
+      </div>
+    </div>
+    ${enroll ? `
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+          <span>Your Progress</span><span>${Math.round(enroll.progress_pct||0)}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill ${enroll.status==='completed'?'green':'blue'}" style="width:${enroll.progress_pct||0}%"></div></div>
+        ${enroll.score?`<div style="font-size:13px;color:var(--muted);margin-top:6px">Score: ${enroll.score}% ${enroll.status==='completed'?'✓':''}</div>`:''}
+      </div>
+    ` : ''}
+    <div style="display:flex;gap:10px">
+      ${!enroll ? `<button class="btn btn-primary" style="flex:1" onclick="quickEnroll('${course.id}');closeModal()">Enroll Now</button>` :
+        enroll.status==='completed' ? `<button class="btn btn-success" style="flex:1" disabled>✓ Completed</button>` :
+        `<button class="btn btn-primary" style="flex:1" onclick="startCourse('${enroll.id||course.id}','${course.title}')">▶ ${enroll.status==='in_progress'?'Continue':'Start'} Course</button>`
+      }
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+    </div>
+  `;
+  showModal();
+}
+
+function startCourse(enrollId, title) {
+  closeModal();
+  showCoursePlayer(enrollId, title);
+}
+
+function showCoursePlayer(enrollId, title) {
+  // Simulated course player
+  document.getElementById('modal-title').textContent = '▶ ' + title;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="background:var(--ink);border-radius:10px;padding:32px;text-align:center;margin-bottom:20px;color:white">
+      <div style="font-size:48px;margin-bottom:12px">🎬</div>
+      <div style="font-family:Syne;font-size:17px;font-weight:700;margin-bottom:6px">${title}</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:13px">Module 1 of 3 — Introduction Video</div>
+      <div style="margin-top:20px">
+        <div class="progress-bar" style="background:rgba(255,255,255,0.1)">
+          <div class="progress-fill blue" id="player-bar" style="width:0%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px">
+          <span id="player-time">0:00</span><span>10:00</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-family:Syne;font-weight:700;margin-bottom:8px">📋 Course Modules</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px;padding:10px;background:#f0f4ff;border-radius:8px;border:1.5px solid var(--accent)">
+          <span>▶</span><span style="font-size:13px;font-weight:500;flex:1">Introduction Video</span>
+          <span style="font-size:11px;color:var(--muted)">10 min</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--paper);border-radius:8px">
+          <span style="color:var(--muted)">○</span><span style="font-size:13px;color:var(--muted);flex:1">Core Content</span>
+          <span style="font-size:11px;color:var(--muted)">20 min</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--paper);border-radius:8px">
+          <span style="color:var(--muted)">○</span><span style="font-size:13px;color:var(--muted);flex:1">Assessment Quiz</span>
+          <span style="font-size:11px;color:var(--muted)">15 min</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" style="flex:1" onclick="simulateProgress('${enrollId}')">▶ Play / Simulate Progress</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Back</button>
+    </div>
+    <div id="player-msg" style="margin-top:10px;font-size:13px;text-align:center;color:var(--muted)"></div>
+  `;
+  showModal();
+}
+
+function simulateProgress(enrollId) {
+  let pct = 0;
+  const bar = document.getElementById('player-bar');
+  const timeEl = document.getElementById('player-time');
+  const msg = document.getElementById('player-msg');
+  if (!bar) return;
+  msg.textContent = 'Simulating course progress...';
+  const interval = setInterval(async () => {
+    pct += 20;
+    if (bar) bar.style.width = pct + '%';
+    const mins = Math.floor(pct/10); const secs = (pct%10)*6;
+    if (timeEl) timeEl.textContent = `${mins}:${secs<10?'0':''}${secs}`;
+    if (pct >= 100) {
+      clearInterval(interval);
+      await api('PATCH', `/enrollments/${enrollId}/progress`, { progress_pct:100, status:'completed', score:Math.round(75+Math.random()*20) });
+      if (msg) msg.textContent = '';
+      closeModal();
+      toast('🎉 Course completed! Certificate issued!', 'success');
+      renderMyCourses();
+    }
+  }, 600);
+}
+
+// ═══════════════════════════════════════════════════════════
+// CERTIFICATES
+// ═══════════════════════════════════════════════════════════
+async function renderCertificates() {
+  const user = await api('GET', `/users/${USER.id}`);
+  const certs = user.certificates || [];
+
+  if (!certs.length) {
+    document.getElementById('page-body').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🏅</div>
+        <h3>No certificates yet</h3>
+        <p>Complete your courses to earn certificates</p>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('page-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px">
+      ${certs.map(c=>`
+        <div class="card" style="border:2px solid var(--gold);background:linear-gradient(135deg,#fffbf0,#fff)">
+          <div style="text-align:center;padding:20px 0">
+            <div style="font-size:48px;margin-bottom:8px">🏅</div>
+            <div style="font-family:Syne;font-size:16px;font-weight:700;margin-bottom:4px">${c.course_title}</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Certificate of Completion</div>
+            <div style="font-size:13px;font-weight:600;color:var(--gold)">${c.cert_number}</div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:12px;font-size:12.5px;color:var(--muted)">
+            <div>Issued: <strong>${c.issued_at?.split('T')[0]||c.issued_at}</strong></div>
+            ${c.expires_at?`<div>Expires: <strong>${c.expires_at}</strong></div>`:''}
+          </div>
+          <button class="btn btn-secondary btn-full" style="margin-top:12px" onclick="toast('PDF download would open here','warn')">⬇ Download PDF</button>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// TEAM
+// ═══════════════════════════════════════════════════════════
+async function renderTeam() {
+  const users = await api('GET', '/users');
+
+  document.getElementById('page-body').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Department</th><th>Role</th><th>Courses</th><th>Completed</th><th>Progress</th><th>Status</th></tr></thead>
+        <tbody>
+          ${users.map(u=>{
+            const pct = u.total_courses ? Math.round(100*u.completed_courses/u.total_courses) : 0;
+            return `<tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="user-avatar" style="width:30px;height:30px;font-size:12px">${u.full_name.split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
+                  <div>
+                    <div style="font-weight:600;font-size:13px">${u.full_name}</div>
+                    <div style="font-size:11.5px;color:var(--muted)">${u.email}</div>
+                  </div>
+                </div>
+              </td>
+              <td>${u.department_name||'—'}</td>
+              <td style="text-transform:capitalize">${u.role}</td>
+              <td>${u.total_courses}</td>
+              <td>${u.completed_courses}</td>
+              <td style="min-width:100px">
+                <div class="progress-bar"><div class="progress-fill ${pct>=80?'green':pct>=40?'blue':'orange'}" style="width:${pct}%"></div></div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px">${pct}%</div>
+              </td>
+              <td><span class="badge ${u.is_active?'badge-completed':'badge-failed'}">${u.is_active?'Active':'Inactive'}</span></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// COMPLIANCE
+// ═══════════════════════════════════════════════════════════
+async function renderCompliance() {
+  const data = await api('GET', '/analytics/overview');
+
+  const html = `
+    <div class="stat-grid" style="margin-bottom:20px">
+      ${(data.complianceStatus||[]).map(c=>{
+        const rate = c.total_enrolled ? Math.round(100*c.completed/c.total_enrolled) : 0;
+        return `<div class="stat-card">
+          <div class="stat-icon ${rate>=80?'green':rate>=50?'orange':'purple'}">🛡️</div>
+          <div>
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:4px">${c.title}</div>
+            <div class="stat-number" style="font-size:22px">${rate}%</div>
+            <div class="stat-label">${c.completed}/${c.total_enrolled} compliant</div>
+            ${c.overdue>0?`<div style="color:var(--danger);font-size:12px">⚠ ${c.overdue} overdue</div>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Compliance Detail by Course</div>
+      </div>
+      <div class="chart-bar-wrap">
+        ${(data.complianceStatus||[]).map(c=>{
+          const rate = c.total_enrolled ? Math.round(100*c.completed/c.total_enrolled) : 0;
+          return `<div class="chart-bar-item">
+            <div class="chart-bar-label">${c.title.substring(0,20)}…</div>
+            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${rate}%;background:${rate>=80?'var(--mint)':rate>=50?'var(--gold)':'var(--danger)'}"></div></div>
+            <div class="chart-bar-val">${rate}%</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  document.getElementById('page-body').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// ANALYTICS (full)
+// ═══════════════════════════════════════════════════════════
+async function renderAnalytics() {
+  const data = await api('GET', '/analytics/overview');
+  document.getElementById('page-body').innerHTML = `
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">Enrollment by Category</div>
+        <div class="chart-bar-wrap">
+          ${(data.byCategory||[]).map(c=>`
+            <div class="chart-bar-item">
+              <div class="chart-bar-label" style="text-transform:capitalize">${c.category.replace('_',' ')}</div>
+              <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${Math.min(c.enrollments*5,100)}%;background:var(--accent)"></div></div>
+              <div class="chart-bar-val">${c.enrollments}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">Department Completion Rate</div>
+        <div class="chart-bar-wrap">
+          ${(data.departmentStats||[]).map(d=>`
+            <div class="chart-bar-item">
+              <div class="chart-bar-label">${d.department}</div>
+              <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${d.completion_rate}%;background:var(--mint)"></div></div>
+              <div class="chart-bar-val">${d.completion_rate}%</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">Department Summary Table</div>
+      <table style="width:100%">
+        <thead><tr><th>Department</th><th>Employees</th><th>Enrollments</th><th>Completions</th><th>Rate</th></tr></thead>
+        <tbody>
+          ${(data.departmentStats||[]).map(d=>`
+            <tr>
+              <td><strong>${d.department}</strong></td>
+              <td>${d.employee_count}</td>
+              <td>${d.total_enrollments}</td>
+              <td>${d.completions}</td>
+              <td><span class="badge ${d.completion_rate>=80?'badge-completed':d.completion_rate>=50?'badge-in-progress':'badge-failed'}">${d.completion_rate}%</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// MANAGE COURSES
+// ═══════════════════════════════════════════════════════════
+async function renderManageCourses() {
+  const courses = await api('GET', '/courses');
+  document.getElementById('page-body').innerHTML = `
+    <div class="section-header">
+      <div class="section-title">All Courses (${courses.length})</div>
+      <button class="btn btn-primary" onclick="openAddCourseModal()">+ New Course</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Category</th><th>Level</th><th>Duration</th><th>Enrolled</th><th>Mandatory</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${courses.map(c=>`
+            <tr>
+              <td><strong>${c.title}</strong></td>
+              <td><span class="badge badge-${c.category}">${c.category.replace('_',' ')}</span></td>
+              <td style="text-transform:capitalize">${c.difficulty}</td>
+              <td>${c.duration_minutes} min</td>
+              <td>${c.enrolled_count||0}</td>
+              <td>${c.is_mandatory?'<span class="badge badge-mandatory">★ Yes</span>':'<span style="color:var(--muted)">No</span>'}</td>
+              <td>
+                <button class="btn btn-sm btn-secondary" onclick="openCourseModal('${c.id}','')">View</button>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function openAddCourseModal() {
+  document.getElementById('modal-title').textContent = 'Add New Course';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-group"><label class="form-label">Title *</label><input class="form-input" id="nc-title" placeholder="Course title"/></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="nc-desc" rows="3" placeholder="Course description…" style="resize:vertical"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="nc-cat">
+          <option value="onboarding">Onboarding</option>
+          <option value="compliance">Compliance</option>
+          <option value="safety">Safety</option>
+          <option value="technical">Technical</option>
+          <option value="soft_skills">Soft Skills</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Difficulty</label>
+        <select class="form-select" id="nc-diff">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Duration (minutes)</label><input class="form-input" id="nc-dur" type="number" value="60" min="5"/></div>
+      <div class="form-group"><label class="form-label">Passing Score (%)</label><input class="form-input" id="nc-score" type="number" value="80" min="0" max="100"/></div>
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" id="nc-mandatory" style="width:16px;height:16px"/>
+      <label for="nc-mandatory" class="form-label" style="margin:0">Mark as Mandatory</label>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="submitAddCourse()">Create Course</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>`;
+  showModal();
+}
+
+async function submitAddCourse() {
+  const body = {
+    title: document.getElementById('nc-title').value.trim(),
+    description: document.getElementById('nc-desc').value.trim(),
+    category: document.getElementById('nc-cat').value,
+    difficulty: document.getElementById('nc-diff').value,
+    duration_minutes: parseInt(document.getElementById('nc-dur').value)||60,
+    passing_score: parseInt(document.getElementById('nc-score').value)||80,
+    is_mandatory: document.getElementById('nc-mandatory').checked,
+  };
+  if (!body.title) return toast('Title is required', 'error');
+  try {
+    await api('POST', '/courses', body);
+    closeModal();
+    toast('Course created!', 'success');
+    renderManageCourses();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// USER MANAGEMENT
+// ═══════════════════════════════════════════════════════════
+async function renderUsers() {
+  const users = await api('GET', '/users');
+  document.getElementById('page-body').innerHTML = `
+    <div class="section-header">
+      <div class="section-title">All Users (${users.length})</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>User</th><th>Department</th><th>Role</th><th>Hire Date</th><th>Courses</th><th>Completed</th><th>Status</th></tr></thead>
+        <tbody>
+          ${users.map(u=>`
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="user-avatar" style="width:30px;height:30px;font-size:12px">${u.full_name.split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
+                  <div><div style="font-weight:600;font-size:13px">${u.full_name}</div><div style="font-size:11.5px;color:var(--muted)">${u.email}</div></div>
+                </div>
+              </td>
+              <td>${u.department_name||'—'}</td>
+              <td><span class="badge badge-${u.role==='admin'?'mandatory':u.role==='manager'?'compliance':'in-progress'}" style="text-transform:capitalize">${u.role}</span></td>
+              <td>${u.hire_date||'—'}</td>
+              <td>${u.total_courses}</td>
+              <td>${u.completed_courses}</td>
+              <td><span class="badge ${u.is_active?'badge-completed':'badge-failed'}">${u.is_active?'Active':'Inactive'}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════
+async function renderNotifications() {
+  const notifs = await api('GET', '/notifications');
+  await api('PATCH', '/notifications/read-all', {});
+  updateNotifBadge(0);
+
+  document.getElementById('page-body').innerHTML = `
+    <div class="card">
+      ${!notifs.length ? '<div class="empty-state"><div class="empty-icon">🔔</div><h3>All caught up!</h3><p>No notifications</p></div>' :
+      notifs.map(n=>`
+        <div class="compliance-row" style="${!n.is_read?'background:#f0f8ff;':''};padding:14px 0">
+          <div style="font-size:20px">${{reminder:'⏰',deadline:'🚨',completion:'🎉',assignment:'📬',system:'⚙️'}[n.type]||'📢'}</div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:13.5px">${n.title}</div>
+            <div style="font-size:13px;color:var(--muted)">${n.message}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">${n.created_at?.split('T')[0]||n.created_at}</div>
+          </div>
+          ${!n.is_read?'<span class="badge badge-in-progress">New</span>':''}
+        </div>`).join('')}
+    </div>`;
+}
+
+async function loadUnreadCount() {
+  try {
+    const r = await api('GET', '/notifications/unread-count');
+    updateNotifBadge(r.count || 0);
+  } catch(e) {}
+}
+
+function updateNotifBadge(count) {
+  const dot = document.getElementById('notif-dot');
+  const badge = document.getElementById('notif-badge');
+  if (dot) dot.style.display = count>0 ? 'block' : 'none';
+  if (badge) { badge.style.display = count>0?'inline':'none'; badge.textContent = count; }
+}
+
+async function toggleNotifications() {
+  const panel = document.getElementById('notif-panel');
+  panel.classList.toggle('show');
+  if (panel.classList.contains('show')) {
+    const notifs = await api('GET', '/notifications');
+    panel.innerHTML = `
+      <div class="notif-panel-header">
+        <div class="notif-panel-title">Notifications</div>
+        <button class="btn btn-sm btn-secondary" onclick="markAllRead()">Mark all read</button>
+      </div>
+      ${!notifs.length ? '<div style="padding:20px;text-align:center;color:var(--muted)">No notifications</div>' :
+      notifs.map(n=>`
+        <div class="notif-item ${!n.is_read?'unread':''}" onclick="markRead('${n.id}',this)">
+          <div class="notif-item-title">${n.title}</div>
+          <div class="notif-item-msg">${n.message}</div>
+          <div class="notif-item-time">${n.created_at?.split('T')[0]||n.created_at}</div>
+        </div>`).join('')}`;
+  }
+}
+
+async function markRead(id, el) {
+  await api('PATCH', `/notifications/${id}/read`, {});
+  if (el) el.classList.remove('unread');
+}
+
+async function markAllRead() {
+  await api('PATCH', '/notifications/read-all', {});
+  document.querySelectorAll('.notif-item.unread').forEach(el=>el.classList.remove('unread'));
+  updateNotifBadge(0);
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════════════════
+function showModal() { document.getElementById('modal-overlay').classList.add('show'); }
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════
+function toast(msg, type='info') {
+  const icons = { success:'✅', error:'❌', warn:'⚠️', info:'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||'ℹ️'}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3800);
+}
+
+// ═══════════════════════════════════════════════════════════
+// CLICK OUTSIDE
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('notif-panel');
+  if (!e.target.closest('#notif-btn') && !e.target.closest('#notif-panel')) {
+    panel?.classList.remove('show');
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  // Load departments for register form
+  try {
+    const depts = await api('GET', '/departments');
+    const sel = document.getElementById('reg-dept');
+    if (sel) depts.forEach(d => sel.innerHTML += `<option value="${d.id}">${d.name}</option>`);
+  } catch(e) {
+    const depts = MOCK.departments;
+    const sel = document.getElementById('reg-dept');
+    if (sel) depts.forEach(d => sel.innerHTML += `<option value="${d.id}">${d.name}</option>`);
+  }
+
+  // Auto-login if token exists
+  if (TOKEN && USER) {
+    initApp();
+  }
+
+  // Enter key for login
+  document.getElementById('login-password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+});
+</script>
+</body>
+</html>

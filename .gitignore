@@ -1,0 +1,6 @@
+node_modules/
+database/lms.db
+backend/.env
+*.log
+.DS_Store
+Thumbs.db
